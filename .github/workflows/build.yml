@@ -1,1 +1,37 @@
+name: Build Kernel Redmi Note 8
 
+on:
+  workflow_dispatch: # Memperbolehkan trigger manual dari HP
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Kloning Toolchain (Clang)
+      run: |
+        git clone --depth=1 https://gitlab.com/ProtonClang/proton-clang.git tc
+
+    - name: Kloning Source Code Kernel
+      run: |
+        # Ganti URL di bawah ini dengan URL source kernel ginkgo pilihan Anda
+        git clone --depth=1 https://github.com/nama-developer/kernel_ginkgo.git kernel
+
+    - name: Proses Kompilasi Kernel
+      run: |
+        cd kernel
+        export PATH=$GITHUB_WORKSPACE/tc/bin:$PATH
+        export ARCH=arm64
+        export SUBARCH=arm64
+        export CROSS_COMPILE=aarch64-linux-gnu-
+        export CC=clang
+        
+        # Ganti ginkgo_defconfig sesuai nama defconfig di source kernel Anda
+        make O=out ginkgo_defconfig
+        make -j$(nproc --all) O=out
+        
+    - name: Unggah Hasil Kompilasi
+      uses: actions/upload-artifact@v4
+      with:
+        name: Kernel-RedmiNote8-Custom
+        path: kernel/out/arch/arm64/boot/Image.gz-dtb
+        
